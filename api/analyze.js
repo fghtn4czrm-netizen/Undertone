@@ -1,16 +1,16 @@
- // Undertone — serverless backend for Vercel
-// Keeps your Anthropic API key secret and adds a simple per-IP rate limit.
+// Undertone — serverless backend for Vercel (Gemini free tier)
+// Keeps your API key secret and adds a simple per-IP rate limit.
 
 const hits = new Map(); // ip -> { count, windowStart }
 const WINDOW_MS = 60 * 60 * 1000; // 1 hour
-const MAX_PER_WINDOW = 25;        // 25 reads per hour per IP — tweak as you like
+const MAX_PER_WINDOW = 25;        // 25 reads per hour per IP
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  // --- simple rate limit so one person can't run up your bill ---
+  // --- simple rate limit ---
   const ip = (req.headers["x-forwarded-for"] || "unknown").split(",")[0].trim();
   const now = Date.now();
   const entry = hits.get(ip) || { count: 0, windowStart: now };
@@ -25,30 +25,41 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { model, max_tokens, messages } = req.body || {};
+    const { messages } = req.body || {};
     if (!Array.isArray(messages) || !messages.length) {
       return res.status(400).json({ error: "Missing message" });
     }
+    const prompt = String(messages[0].content || "");
 
-    const upstream = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-api-key": process.env.ANTHROPIC_API_KEY,
-        "anthropic-version": "2023-06-01",
-      },
-      body: JSON.stringify({
-        model: model || "claude-sonnet-4-6",
-        max_tokens: Math.min(Number(max_tokens) || 1000, 1500),
-        messages,
-      }),
-    });
+    const upstream = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" +
+        process.env.GEMINI_API_KEY,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+        }),
+      }
+    );
 
     const data = await upstream.json();
     if (!upstream.ok) {
-      return res.status(upstream.status).json({ error: data?.error?.message || "Upstream error" });
+      const msg = (data && data.error && data.error.message) || "The AI didn't answer. Try again.";
+      return res.status(upstream.status).json({ error: msg });
     }
-    return res.status(200).json(data);
+
+    const text =
+      (((data.candidates || [])[0] || {}).content || {}).parts
+        ?.map((p) => p.text || "")
+        .join("\n") || "";
+
+    if (!text) {
+      return res.status(502).json({ error: "The AI sent back an empty answer. Try again." });
+    }
+
+    // Answer in the shape the frontend expects
+    return res.status(200).json({ content: [{ type: "text", text }] });
   } catch (err) {
     return res.status(500).json({ error: "Something went wrong. Try again." });
   }
