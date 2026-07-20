@@ -1,9 +1,18 @@
 // Undertone — serverless backend for Vercel (Gemini free tier)
-// Keeps your API key secret and adds a simple per-IP rate limit.
+// Tries several current Gemini models in order, so a retired model name
+// never breaks the app again.
 
 const hits = new Map(); // ip -> { count, windowStart }
 const WINDOW_MS = 60 * 60 * 1000; // 1 hour
 const MAX_PER_WINDOW = 25;        // 25 reads per hour per IP
+
+const MODELS = [
+  "gemini-3.5-flash",
+  "gemini-3-flash",
+  "gemini-3.1-flash-lite",
+  "gemini-flash-latest",
+  "gemini-2.5-flash",
+];
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -31,35 +40,47 @@ export default async function handler(req, res) {
     }
     const prompt = String(messages[0].content || "");
 
-    const upstream = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" +
-        process.env.GEMINI_API_KEY,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-        }),
+    let lastError = "The AI didn't answer. Try again.";
+
+    for (const model of MODELS) {
+      const upstream = await fetch(
+        "https://generativelanguage.googleapis.com/v1beta/models/" +
+          model +
+          ":generateContent?key=" +
+          process.env.GEMINI_API_KEY,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+        }
+      );
+
+      const data = await upstream.json();
+
+      if (upstream.ok) {
+        const text =
+          (((data.candidates || [])[0] || {}).content || {}).parts
+            ?.map((p) => p.text || "")
+            .join("\n") || "";
+        if (text) {
+          return res.status(200).json({ content: [{ type: "text", text }] });
+        }
+        lastError = "The AI sent back an empty answer. Try again.";
+        continue;
       }
-    );
 
-    const data = await upstream.json();
-    if (!upstream.ok) {
-      const msg = (data && data.error && data.error.message) || "The AI didn't answer. Try again.";
-      return res.status(upstream.status).json({ error: msg });
+      lastError =
+        (data && data.error && data.error.message) || "Error " + upstream.status;
+
+      // Model missing/retired/no access? -> try the next one in the list.
+      if (upstream.status === 404 || /not (available|found|supported)/i.test(lastError)) {
+        continue;
+      }
+      // Any other error (bad key, over quota) applies to every model — stop and report it.
+      return res.status(upstream.status).json({ error: lastError });
     }
 
-    const text =
-      (((data.candidates || [])[0] || {}).content || {}).parts
-        ?.map((p) => p.text || "")
-        .join("\n") || "";
-
-    if (!text) {
-      return res.status(502).json({ error: "The AI sent back an empty answer. Try again." });
-    }
-
-    // Answer in the shape the frontend expects
-    return res.status(200).json({ content: [{ type: "text", text }] });
+    return res.status(502).json({ error: lastError });
   } catch (err) {
     return res.status(500).json({ error: "Something went wrong. Try again." });
   }
