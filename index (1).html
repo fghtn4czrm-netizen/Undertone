@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Undertone — know how it lands</title>
+<meta name="description" content="Paste the text. Get the read. Undertone tells you how your message will land — before you send it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --milk:#FBF8FC;
+    --milk-2:#F4EDF8;
+    --ink:#2A1832;
+    --ink-soft:#71597F;
+    --orchid:#C9A2EC;
+    --orchid-deep:#9D6BD4;
+    --raspberry:#E84B8A;
+    --mint:#8FD8BF;
+    --amber:#F2C15C;
+    --bubble:#FFFFFF;
+    --line:rgba(42,24,50,.10);
+    --shadow:0 10px 30px -12px rgba(42,24,50,.18);
+    --radius-bubble:22px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Manrope',system-ui,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 85% -10%, rgba(201,162,236,.35), transparent 60%),
+      radial-gradient(900px 500px at -10% 30%, rgba(232,75,138,.12), transparent 55%),
+      var(--milk);
+    color:var(--ink);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.55;
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:0 20px 80px}
+
+  /* ---------- header ---------- */
+  header{display:flex;align-items:center;justify-content:space-between;padding:22px 0 8px}
+  .wordmark{font-family:'Instrument Serif',serif;font-size:1.5rem;letter-spacing:.01em}
+  .wordmark .dot{color:var(--raspberry)}
+  .tag{font-family:'DM Mono',monospace;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
+
+  /* ---------- hero ---------- */
+  .hero{padding:44px 0 30px;text-align:left}
+  .eyebrow{font-family:'DM Mono',monospace;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--orchid-deep);margin-bottom:14px}
+  h1{
+    font-family:'Instrument Serif',serif;
+    font-weight:400;
+    font-size:clamp(2.4rem,8vw,3.6rem);
+    line-height:1.08;
+    letter-spacing:-.01em;
+  }
+  h1 em{font-style:italic;color:var(--orchid-deep)}
+  .hero p{margin-top:16px;color:var(--ink-soft);font-size:1.02rem;max-width:44ch}
+  .hero p strong{color:var(--ink);font-weight:700}
+
+  /* ---------- mode toggle ---------- */
+  .modes{display:flex;background:var(--milk-2);border:1px solid var(--line);border-radius:999px;padding:4px;margin:28px 0 18px;position:relative}
+  .modes button{
+    flex:1;border:0;background:transparent;font-family:'Manrope',sans-serif;font-weight:700;
+    font-size:.9rem;padding:11px 8px;border-radius:999px;color:var(--ink-soft);cursor:pointer;
+    transition:color .2s;position:relative;z-index:1;
+  }
+  .modes button.active{color:#fff}
+  .mode-pill{
+    position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);
+    background:linear-gradient(120deg,var(--orchid-deep),var(--raspberry));
+    border-radius:999px;transition:transform .28s cubic-bezier(.6,0,.2,1);
+  }
+  .modes[data-mode="decode"] .mode-pill{transform:translateX(100%)}
+
+  /* ---------- composer card ---------- */
+  .card{background:var(--bubble);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);padding:20px}
+  .field-label{font-family:'DM Mono',monospace;font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:9px}
+  textarea{
+    width:100%;border:1.5px solid var(--line);border-radius:var(--radius-bubble);
+    padding:15px 17px;font-family:'Manrope',sans-serif;font-size:1rem;color:var(--ink);
+    background:var(--milk);resize:vertical;min-height:110px;outline:none;transition:border-color .2s, box-shadow .2s;
+  }
+  textarea:focus{border-color:var(--orchid);box-shadow:0 0 0 4px rgba(201,162,236,.22)}
+  textarea::placeholder{color:#B4A3BE}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+  .chip{
+    border:1.5px solid var(--line);background:var(--milk);border-radius:999px;
+    padding:7px 14px;font-size:.85rem;font-weight:600;color:var(--ink-soft);cursor:pointer;
+    transition:all .18s;font-family:'Manrope',sans-serif;
+  }
+  .chip:hover{border-color:var(--orchid)}
+  .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .section-gap{margin-top:18px}
+  .go{
+    width:100%;margin-top:20px;border:0;border-radius:999px;padding:16px;
+    font-family:'Manrope',sans-serif;font-weight:800;font-size:1.02rem;color:#fff;cursor:pointer;
+    background:linear-gradient(120deg,var(--orchid-deep),var(--raspberry));
+    box-shadow:0 12px 26px -10px rgba(157,107,212,.55);
+    transition:transform .15s, box-shadow .2s;
+  }
+  .go:hover{transform:translateY(-1px);box-shadow:0 16px 30px -10px rgba(232,75,138,.5)}
+  .go:active{transform:translateY(0)}
+  .go:disabled{opacity:.55;cursor:default;transform:none}
+
+  /* ---------- results thread ---------- */
+  .thread{margin-top:30px;display:flex;flex-direction:column;gap:12px}
+  .from{font-family:'DM Mono',monospace;font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);margin:6px 0 -4px 6px}
+  .msg{
+    background:var(--bubble);border:1px solid var(--line);
+    border-radius:var(--radius-bubble);border-bottom-left-radius:6px;
+    padding:15px 18px;max-width:92%;box-shadow:0 6px 18px -10px rgba(42,24,50,.14);
+    animation:pop .3s cubic-bezier(.3,1.4,.5,1) both;
+  }
+  .msg h3{font-family:'Instrument Serif',serif;font-weight:400;font-style:italic;font-size:1.15rem;color:var(--orchid-deep);margin-bottom:6px}
+  .msg p{font-size:.95rem}
+  @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+
+  .typing{display:inline-flex;gap:5px;padding:16px 18px}
+  .typing span{width:8px;height:8px;border-radius:50%;background:var(--orchid);animation:blink 1.2s infinite}
+  .typing span:nth-child(2){animation-delay:.2s}
+  .typing span:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+
+  /* ---------- mood ring ---------- */
+  .ring-card{padding:16px 18px 20px}
+  .ring-labels{display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:8px}
+  .ring{position:relative;height:14px;border-radius:999px;background:linear-gradient(90deg,var(--mint),var(--amber),var(--raspberry))}
+  .ring-marker{
+    position:absolute;top:50%;width:26px;height:26px;border-radius:50%;
+    background:#fff;border:3px solid var(--ink);transform:translate(-50%,-50%);
+    box-shadow:0 4px 10px rgba(42,24,50,.25);transition:left 1s cubic-bezier(.3,1,.4,1);
+  }
+  .tone-words{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+  .tone-word{background:var(--milk-2);border-radius:999px;padding:5px 12px;font-size:.78rem;font-weight:700;color:var(--orchid-deep)}
+
+  /* ---------- rewrites ---------- */
+  .rw{border:1.5px solid var(--line);border-radius:var(--radius-bubble);border-bottom-right-radius:6px;padding:14px 16px;background:linear-gradient(120deg,rgba(157,107,212,.10),rgba(232,75,138,.08));animation:pop .3s both}
+  .rw-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+  .rw-label{font-family:'DM Mono',monospace;font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--raspberry)}
+  .copy-btn{border:0;background:var(--ink);color:#fff;border-radius:999px;padding:5px 13px;font-size:.72rem;font-weight:700;cursor:pointer;font-family:'Manrope',sans-serif;transition:transform .15s}
+  .copy-btn:active{transform:scale(.95)}
+  .rw p{font-size:.95rem}
+  .flag{display:flex;gap:9px;align-items:flex-start;font-size:.92rem;margin-top:8px}
+  .flag .f{flex-shrink:0}
+
+  .error-msg{border-color:rgba(232,75,138,.4);background:rgba(232,75,138,.06)}
+
+  /* ---------- how it works / footer ---------- */
+  .how{margin-top:64px}
+  .how h2{font-family:'Instrument Serif',serif;font-weight:400;font-size:1.7rem;margin-bottom:18px}
+  .how h2 em{font-style:italic;color:var(--orchid-deep)}
+  .steps{display:grid;gap:12px}
+  .step{display:flex;gap:14px;align-items:flex-start;background:var(--bubble);border:1px solid var(--line);border-radius:18px;padding:15px 17px}
+  .step .ico{font-size:1.25rem;line-height:1.4}
+  .step b{display:block;font-size:.95rem}
+  .step span{font-size:.88rem;color:var(--ink-soft)}
+  footer{margin-top:56px;text-align:center;color:var(--ink-soft);font-size:.82rem}
+  footer .fine{font-family:'DM Mono',monospace;font-size:.66rem;letter-spacing:.1em;margin-top:8px;text-transform:uppercase}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none!important;transition:none!important}
+  }
+  :focus-visible{outline:3px solid var(--orchid-deep);outline-offset:2px;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="wordmark">undertone<span class="dot">.</span></div>
+    <div class="tag">the read, before you send</div>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">for texts that matter</div>
+    <h1>Know how it lands, <em>before</em> you hit send.</h1>
+    <p>Paste the text. Get the read. Whether it's the situationship, your boss, or your mum — <strong>Undertone tells you how your message actually comes across</strong>, and helps you say it better. No more screenshotting to the group chat.</p>
+  </section>
+
+  <div class="modes" id="modes" data-mode="check" role="tablist" aria-label="Choose mode">
+    <div class="mode-pill" aria-hidden="true"></div>
+    <button class="active" data-mode="check" role="tab" aria-selected="true">Check my text</button>
+    <button data-mode="decode" role="tab" aria-selected="false">Decode theirs</button>
+  </div>
+
+  <div class="card">
+    <div class="field-label" id="msgLabel">Your draft</div>
+    <textarea id="messageInput" aria-labelledby="msgLabel" placeholder="Paste what you're about to send…"></textarea>
+
+    <div class="section-gap">
+      <div class="field-label">Who's it with?</div>
+      <div class="chips" id="whoChips">
+        <button class="chip on" data-v="a situationship">Situationship</button>
+        <button class="chip" data-v="my partner">Partner</button>
+        <button class="chip" data-v="a crush">Crush</button>
+        <button class="chip" data-v="a friend">Friend</button>
+        <button class="chip" data-v="family">Family</button>
+        <button class="chip" data-v="work">Work</button>
+        <button class="chip" data-v="my ex">Ex 💀</button>
+      </div>
+    </div>
+
+    <div class="section-gap" id="goalSection">
+      <div class="field-label">What do you want?</div>
+      <div class="chips" id="goalChips">
+        <button class="chip on" data-v="say it clearly without starting a fight">Keep the peace</button>
+        <button class="chip" data-v="be honest and direct">Say it straight</button>
+        <button class="chip" data-v="set a boundary while keeping my dignity">Set a boundary</button>
+        <button class="chip" data-v="protect my energy and not chase">Keep my power</button>
+      </div>
+    </div>
+
+    <button class="go" id="goBtn">Get the read ✨</button>
+  </div>
+
+  <div class="thread" id="thread" aria-live="polite"></div>
+
+  <section class="how">
+    <h2>How it <em>works</em></h2>
+    <div class="steps">
+      <div class="step"><div class="ico">💬</div><div><b>Paste the text</b><span>Yours before you send it — or theirs, when you're staring at it like it's written in code.</span></div></div>
+      <div class="step"><div class="ico">🔮</div><div><b>Get the read</b><span>The tone, the subtext, and how it's likely to land on the other side of the screen.</span></div></div>
+      <div class="step"><div class="ico">✍️</div><div><b>Send it better</b><span>Rewrites that keep your voice — softer, clearer, or with your whole chest.</span></div></div>
+    </div>
+  </section>
+
+  <footer>
+    <div>undertone<span style="color:var(--raspberry)">.</span> — your most emotionally fluent friend, on call.</div>
+    <div class="fine">Perspective, not therapy. Trust your gut too.</div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  const modes = document.getElementById('modes');
+  const modeBtns = modes.querySelectorAll('button');
+  const msgInput = document.getElementById('messageInput');
+  const msgLabel = document.getElementById('msgLabel');
+  const goalSection = document.getElementById('goalSection');
+  const goBtn = document.getElementById('goBtn');
+  const thread = document.getElementById('thread');
+  let mode = 'check';
+
+  // ----- mode toggle -----
+  modeBtns.forEach(b => b.addEventListener('click', () => {
+    mode = b.dataset.mode;
+    modes.dataset.mode = mode;
+    modeBtns.forEach(x => {
+      x.classList.toggle('active', x === b);
+      x.setAttribute('aria-selected', x === b ? 'true' : 'false');
+    });
+    if (mode === 'check') {
+      msgLabel.textContent = 'Your draft';
+      msgInput.placeholder = "Paste what you're about to send…";
+      goalSection.style.display = '';
+      goBtn.textContent = 'Get the read ✨';
+    } else {
+      msgLabel.textContent = 'Their message';
+      msgInput.placeholder = "Paste what they sent you…";
+      goalSection.style.display = 'none';
+      goBtn.textContent = 'Decode it 🔮';
+    }
+  }));
+
+  // ----- chips (single-select groups) -----
+  ['whoChips','goalChips'].forEach(id => {
+    const group = document.getElementById(id);
+    group.addEventListener('click', e => {
+      const chip = e.target.closest('.chip');
+      if (!chip) return;
+      group.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
+      chip.classList.add('on');
+    });
+  });
+  const selected = id => {
+    const on = document.querySelector('#' + id + ' .chip.on');
+    return on ? on.dataset.v : '';
+  };
+
+  // ----- prompt building -----
+  function buildPrompt(text){
+    const who = selected('whoChips');
+    if (mode === 'check') {
+      const goal = selected('goalChips');
+      return `You are Undertone: the user's most emotionally intelligent friend. Warm, sharp, honest, a little funny — never clinical, never preachy. Modern texting culture fluency assumed.
+
+The user (18+, likely a young woman) drafted this message to ${who}. Their goal: ${goal}.
+
+DRAFT:
+"""${text}"""
+
+Respond with ONLY valid JSON, no markdown fences, in exactly this shape:
+{
+ "temperature": <0-100, 0 = soft/warm, 50 = neutral, 100 = heated/sharp — how the tone reads to the RECEIVER>,
+ "tone_words": [2-4 short lowercase words describing the tone, e.g. "hurt", "passive-aggressive", "playful"],
+ "read": "<2-3 sentences: the honest read on this draft, like a best friend would give it. Speak directly to the user as 'you'.>",
+ "lands": "<1-2 sentences: how it will most likely land for the receiver, given who they are>",
+ "rewrites": [
+   {"label": "Softer", "text": "<rewrite in the user's own texting voice — keep their style, lowercase if they used it>"},
+   {"label": "Clearer", "text": "<rewrite>"},
+   {"label": "Your power", "text": "<rewrite that protects their dignity/boundary>"}
+ ]
+}`;
+    }
+    return `You are Undertone: the user's most emotionally intelligent friend. Warm, sharp, honest, a little funny — never clinical, never preachy. Fluent in modern texting subtext (dry replies, delayed responses, "lol", punctuation energy, etc).
+
+The user (18+, likely a young woman) received this message from ${who}:
+
+THEIR MESSAGE:
+"""${text}"""
+
+Respond with ONLY valid JSON, no markdown fences, in exactly this shape:
+{
+ "temperature": <0-100: the emotional temperature OF THEIR MESSAGE. 0 = warm/invested, 50 = neutral, 100 = cold/distant or heated>,
+ "tone_words": [2-4 short lowercase words for the vibe of their message],
+ "read": "<2-3 sentences: what this message most likely MEANS, decoded honestly. Speak directly to the user as 'you'. If it's ambiguous, say what the 2 most likely readings are.>",
+ "lands": "<1-2 sentences: what this suggests about where their head is at — honest, not falsely reassuring, not doom-y>",
+ "flags": [
+   {"type": "<red or green>", "text": "<short specific observation from the actual text>"},
+   {"type": "<red or green>", "text": "<another one>"}
+ ],
+ "rewrites": [
+   {"label": "Chill reply", "text": "<a reply the user could send — natural texting voice>"},
+   {"label": "Direct reply", "text": "<a reply that names things honestly>"},
+   {"label": "Power move", "text": "<a reply that protects the user's energy — can be short, can be nothing-to-prove>"}
+ ]
+}`;
+  }
+
+  // ----- API call: deployed backend first, direct API as fallback (in-chat preview) -----
+  async function askAI(prompt){
+    const body = JSON.stringify({
+      model: "claude-sonnet-4-6",
+      max_tokens: 1000,
+      messages: [{ role: "user", content: prompt }]
+    });
+    let res;
+    try {
+      res = await fetch("/api/analyze", { method: "POST", headers: {"Content-Type":"application/json"}, body });
+    } catch (e) {
+      throw new Error("Couldn't reach the server. Check your connection and try again.");
+    }
+    if (!res.ok) {
+      let detail = "";
+      try { const errData = await res.json(); detail = errData.error || ""; } catch {}
+      if (/credit|billing|balance/i.test(detail)) {
+        throw new Error("The AI account is out of credits — top up at console.anthropic.com and try again.");
+      }
+      throw new Error(detail || ("The read didn't come through (error " + res.status + "). Try again in a moment."));
+    }
+    const data = await res.json();
+    const textOut = (data.content || []).map(c => c.text || "").join("\n");
+    const clean = textOut.replace(/```json|```/g, "").trim();
+    const start = clean.indexOf("{");
+    const end = clean.lastIndexOf("}");
+    return JSON.parse(clean.slice(start, end + 1));
+  }
+
+  // ----- rendering -----
+  const el = (html) => { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; };
+  const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const wait = (ms) => new Promise(r => setTimeout(r, ms));
+
+  async function addBubble(node, delay){
+    const typing = el('<div class="msg typing" aria-hidden="true"><span></span><span></span><span></span></div>');
+    thread.appendChild(typing);
+    typing.scrollIntoView({behavior:'smooth', block:'end'});
+    await wait(delay);
+    thread.removeChild(typing);
+    thread.appendChild(node);
+    node.scrollIntoView({behavior:'smooth', block:'end'});
+  }
+
+  function ringCard(r){
+    const leftLbl  = mode === 'check' ? 'soft'  : 'warm';
+    const rightLbl = mode === 'check' ? 'sharp' : 'cold / heated';
+    const words = (r.tone_words || []).map(w => `<span class="tone-word">${esc(w)}</span>`).join('');
+    return el(`
+      <div class="msg ring-card" style="max-width:100%">
+        <div class="ring-labels"><span>${leftLbl}</span><span>the mood ring</span><span>${rightLbl}</span></div>
+        <div class="ring"><div class="ring-marker" style="left:8%"></div></div>
+        <div class="tone-words">${words}</div>
+      </div>`);
+  }
+
+  function copyable(rw){
+    const node = el(`
+      <div class="rw">
+        <div class="rw-top"><span class="rw-label">${esc(rw.label)}</span><button class="copy-btn">Copy</button></div>
+        <p>${esc(rw.text)}</p>
+      </div>`);
+    node.querySelector('.copy-btn').addEventListener('click', async (e) => {
+      try { await navigator.clipboard.writeText(rw.text); e.target.textContent = 'Copied ✓'; }
+      catch { e.target.textContent = 'Select & copy'; }
+      setTimeout(() => e.target.textContent = 'Copy', 1600);
+    });
+    return node;
+  }
+
+  async function run(){
+    const text = msgInput.value.trim();
+    if (!text) { msgInput.focus(); return; }
+    goBtn.disabled = true;
+    goBtn.textContent = 'Reading between the lines…';
+    thread.innerHTML = '';
+    thread.appendChild(el('<div class="from">undertone is typing…</div>'));
+
+    try {
+      const r = await askAI(buildPrompt(text));
+      thread.innerHTML = '';
+      thread.appendChild(el('<div class="from">from: undertone</div>'));
+
+      const ring = ringCard(r);
+      await addBubble(ring, 900);
+      requestAnimationFrame(() => {
+        const t = Math.max(2, Math.min(98, Number(r.temperature) || 50));
+        ring.querySelector('.ring-marker').style.left = t + '%';
+      });
+
+      await addBubble(el(`<div class="msg"><h3>the read</h3><p>${esc(r.read || '')}</p></div>`), 1100);
+      await addBubble(el(`<div class="msg"><h3>${mode === 'check' ? 'how it lands' : 'where their head is at'}</h3><p>${esc(r.lands || '')}</p></div>`), 1000);
+
+      if (mode === 'decode' && Array.isArray(r.flags) && r.flags.length){
+        const flags = r.flags.map(f => `<div class="flag"><span class="f">${f.type === 'red' ? '🚩' : '💚'}</span><span>${esc(f.text)}</span></div>`).join('');
+        await addBubble(el(`<div class="msg"><h3>flags</h3>${flags}</div>`), 900);
+      }
+
+      if (Array.isArray(r.rewrites)){
+        await addBubble(el(`<div class="msg"><h3>${mode === 'check' ? 'say it better' : 'ways to reply'}</h3><p style="color:var(--ink-soft);font-size:.88rem">Tap copy on whichever sounds like you.</p></div>`), 800);
+        for (const rw of r.rewrites){
+          const node = copyable(rw);
+          node.style.alignSelf = 'flex-end';
+          thread.appendChild(node);
+          await wait(220);
+        }
+      }
+    } catch (err) {
+      thread.innerHTML = '';
+      thread.appendChild(el(`<div class="msg error-msg"><h3>hmm.</h3><p>${esc(err.message || 'Something went wrong. Try again.')}</p></div>`));
+    } finally {
+      goBtn.disabled = false;
+      goBtn.textContent = mode === 'check' ? 'Get the read ✨' : 'Decode it 🔮';
+    }
+  }
+
+  goBtn.addEventListener('click', run);
+})();
+</script>
+</body>
+</html>
